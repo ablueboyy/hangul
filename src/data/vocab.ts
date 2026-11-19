@@ -421,6 +421,15 @@ export const VOCAB_WEEKS: VocabWeek[] = [
       { ko: '첫사랑', roman: 'cheotsarang', meaning: '初戀' },
       { ko: '최애', roman: 'choeae', meaning: '本命（最愛）', hanja: '最愛' },
       { ko: '공백기', roman: 'gongbaekgi', meaning: '空白期', hanja: '空白期' },
+      // 追星說的「逆襲」是歌曲排名回升，韓文用 역주행（逆走行），不是字面的 역습
+      { ko: '역주행', roman: 'yeokjuhaeng', meaning: '逆襲（排名回升）', hanja: '逆走行' },
+      { ko: '방송', roman: 'bangsong', meaning: '放送（廣播、節目）', hanja: '放送' },
+      { ko: '콘서트', roman: 'konseoteu', meaning: '演唱會', en: 'concert' },
+      { ko: '앨범', roman: 'aelbeom', meaning: '專輯', en: 'album' },
+      { ko: '아이돌', roman: 'aidol', meaning: '偶像', en: 'idol' },
+      { ko: '나라', roman: 'nara', meaning: '國家' },
+      { ko: '영국', roman: 'yeongguk', meaning: '英國', hanja: '英國' },
+      { ko: '미국', roman: 'miguk', meaning: '美國', hanja: '美國' },
     ],
   },
   // 第 12～16 週：課上到了再把單字填進來
