@@ -409,7 +409,7 @@ export const VOCAB_WEEKS: VocabWeek[] = [
       { ko: '페이지', roman: 'peiji', meaning: '頁', en: 'page' },
       { ko: '주세요', roman: 'juseyo', meaning: '請給我' },
       { ko: '보세요', roman: 'boseyo', meaning: '請看' },
-      { ko: '위', roman: 'wi', meaning: '上面' },
+      { ko: '위', roman: 'wi', meaning: '上面／胃' },
       { ko: '뒤', roman: 'dwi', meaning: '後面' },
       { ko: '숲', roman: 'sup', meaning: '森林' },
       { ko: '학교', roman: 'hakgyo', meaning: '學校', hanja: '學校' },
@@ -432,8 +432,40 @@ export const VOCAB_WEEKS: VocabWeek[] = [
       { ko: '미국', roman: 'miguk', meaning: '美國', hanja: '美國' },
     ],
   },
-  // 第 12～16 週：課上到了再把單字填進來
-  ...Array.from({ length: TOTAL_WEEKS - 11 }, (_, i) => ({ week: i + 12, words: [] })),
+  {
+    week: 12,
+    note: '複合母音 ㅚ ㅟ ㅘ ㅢ（외우다、가위、광선、국회의사당），還有地點和旅遊景點。',
+    // 課本這週還有 위（上／胃），但第 11 週已經有了，ko 不能重複所以沒放，意思補在第 11 週那筆
+    words: [
+      { ko: '외우다', roman: 'oeuda', meaning: '背誦' },
+      { ko: '외모', roman: 'oemo', meaning: '外表（外貌）', hanja: '外貌' },
+      { ko: '회사', roman: 'hoesa', meaning: '公司（會社）', hanja: '會社' },
+      { ko: '외투', roman: 'oetu', meaning: '外套', hanja: '外套' },
+      { ko: '군고구마', roman: 'gungoguma', meaning: '烤地瓜' },
+      { ko: '가위', roman: 'gawi', meaning: '剪刀' },
+      { ko: '쥐', roman: 'jwi', meaning: '老鼠' },
+      { ko: '어휘', roman: 'eohwi', meaning: '語彙', hanja: '語彙' },
+      { ko: '키위', roman: 'kiwi', meaning: '奇異果', en: 'kiwi' },
+      { ko: '이야기', roman: 'iyagi', meaning: '故事' },
+      { ko: '태양의 후예', roman: 'taeyangui huye', meaning: '太陽的後裔' },
+      { ko: '지갑', roman: 'jigap', meaning: '錢包' },
+      { ko: '앞', roman: 'ap', meaning: '前面' },
+      { ko: '종이', roman: 'jongi', meaning: '紙' },
+      { ko: '가족', roman: 'gajok', meaning: '家人（家族）', hanja: '家族' },
+      { ko: '광선', roman: 'gwangseon', meaning: '光線', hanja: '光線' },
+      { ko: '유적지', roman: 'yujeokji', meaning: '古蹟（遺跡地）', hanja: '遺跡地' },
+      { ko: '피라미드', roman: 'piramideu', meaning: '金字塔', en: 'pyramid' },
+      { ko: '케이블카', roman: 'keibeulka', meaning: '纜車', en: 'cable car' },
+      { ko: '놀이공원', roman: 'norigongwon', meaning: '遊樂園' },
+      { ko: '백화점', roman: 'baekhwajeom', meaning: '百貨公司（百貨店）', hanja: '百貨店' },
+      { ko: '국회의사당', roman: 'gukhoeuisadang', meaning: '國會議事堂', hanja: '國會議事堂' },
+      { ko: '스키장', roman: 'seukijang', meaning: '滑雪場' },
+      { ko: '해수욕장', roman: 'haesuyokjang', meaning: '海水浴場', hanja: '海水浴場' },
+      { ko: '캠핑장', roman: 'kaempingjang', meaning: '露營場' },
+    ],
+  },
+  // 第 13～16 週：課上到了再把單字填進來
+  ...Array.from({ length: TOTAL_WEEKS - 12 }, (_, i) => ({ week: i + 13, words: [] })),
 ]
 
 export const WEEK_BY_NUMBER = new Map(VOCAB_WEEKS.map((w) => [w.week, w]))
