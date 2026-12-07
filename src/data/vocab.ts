@@ -464,8 +464,48 @@ export const VOCAB_WEEKS: VocabWeek[] = [
       { ko: '캠핑장', roman: 'kaempingjang', meaning: '露營場' },
     ],
   },
-  // 第 13～16 週：課上到了再把單字填進來
-  ...Array.from({ length: TOTAL_WEEKS - 12 }, (_, i) => ({ week: i + 13, words: [] })),
+  {
+    week: 13,
+    note: '複合母音 ㅘ ㅙ ㅝ ㅞ ㅢ（화가、돼지、추워요、스웨터、의류），還有固有語數字 1～10。',
+    // 課本這週還有 훠궈、왜（第 9 週）和 하나（第 4 週），ko 不能重複所以沒放
+    words: [
+      { ko: '새우', roman: 'saeu', meaning: '蝦子' },
+      { ko: '화폐', roman: 'hwapye', meaning: '貨幣', hanja: '貨幣' },
+      { ko: '화가', roman: 'hwaga', meaning: '畫家', hanja: '畫家' },
+      { ko: '매화', roman: 'maehwa', meaning: '梅花', hanja: '梅花' },
+      { ko: '샤워', roman: 'syawo', meaning: '淋浴', en: 'shower' },
+      { ko: '더워요', roman: 'deowoyo', meaning: '很熱' },
+      { ko: '매워요', roman: 'maewoyo', meaning: '很辣' },
+      { ko: '추워요', roman: 'chuwoyo', meaning: '很冷' },
+      { ko: '귀여워요', roman: 'gwiyeowoyo', meaning: '很可愛' },
+      { ko: '돼지', roman: 'dwaeji', meaning: '豬' },
+      { ko: '웨이터', roman: 'weiteo', meaning: '服務生', en: 'waiter' },
+      { ko: '스웨터', roman: 'seuweteo', meaning: '毛衣', en: 'sweater' },
+      { ko: '궤도', roman: 'gwedo', meaning: '軌道', hanja: '軌道' },
+      { ko: '의류', roman: 'uiryu', meaning: '衣類（衣物）', hanja: '衣類' },
+      { ko: '하의', roman: 'haui', meaning: '下衣（下半身的衣服）', hanja: '下衣' },
+      { ko: '상의', roman: 'sangui', meaning: '上衣', hanja: '上衣' },
+      { ko: '내일', roman: 'naeil', meaning: '明天（來日）', hanja: '來日' },
+      { ko: '오늘', roman: 'oneul', meaning: '今天' },
+      { ko: '둘', roman: 'dul', meaning: '二（固有語數字）' },
+      { ko: '셋', roman: 'set', meaning: '三（固有語數字）' },
+      { ko: '넷', roman: 'net', meaning: '四（固有語數字）' },
+      { ko: '다섯', roman: 'daseot', meaning: '五（固有語數字）' },
+      { ko: '여섯', roman: 'yeoseot', meaning: '六（固有語數字）' },
+      { ko: '일곱', roman: 'ilgop', meaning: '七（固有語數字）' },
+      { ko: '여덟', roman: 'yeodeol', meaning: '八（固有語數字）' },
+      { ko: '아홉', roman: 'ahop', meaning: '九（固有語數字）' },
+      { ko: '열', roman: 'yeol', meaning: '十（固有語數字）' },
+      { ko: '해요', roman: 'haeyo', meaning: '做（하다）' },
+      // 固有語 1～4 後面接單位（개、명、살…）時會掉收音
+      { ko: '한', roman: 'han', meaning: '一（加單位時，하나→한）' },
+      { ko: '두', roman: 'du', meaning: '二（加單位時，둘→두）' },
+      { ko: '세', roman: 'se', meaning: '三（加單位時，셋→세）' },
+      { ko: '네', roman: 'ne', meaning: '四（加單位時，넷→네）' },
+    ],
+  },
+  // 第 14～16 週：課上到了再把單字填進來
+  ...Array.from({ length: TOTAL_WEEKS - 13 }, (_, i) => ({ week: i + 14, words: [] })),
 ]
 
 export const WEEK_BY_NUMBER = new Map(VOCAB_WEEKS.map((w) => [w.week, w]))
