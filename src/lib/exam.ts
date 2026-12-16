@@ -1,5 +1,5 @@
 /**
- * 期中考複習的出題和對答案。
+ * 期末考複習的出題和對答案。
  *
  * 每一題都有一個 id（例如 `v:이유`、`blank:vowel:3`），答錯的 id 會進錯題本，
  * 之後可以只練錯題；答對就從錯題本拿掉。id 要能自己還原回題目（itemFromId），
@@ -14,18 +14,21 @@ import {
   type ExamSentence,
   type OrderRowId,
 } from '../data/exam'
+import { PRON_RULES, type PronExample, type PronRule, type PronRuleId } from '../data/rules'
 import { ALL_CHARS, SILENT_INITIAL } from '../data/groups'
+import { CONSONANTS } from './rulesQuiz'
 import { generateSyllables } from './dictation'
 import { shuffle, weightedPick } from './mastery'
 import { SOUND_FINALS, decompose, romanize } from './syllable'
 
-export type ExamSection = 'vocab' | 'listen' | 'sentence' | 'order'
+export type ExamSection = 'vocab' | 'listen' | 'sentence' | 'order' | 'rules'
 
 export const SECTION_LABEL: Record<ExamSection, string> = {
   vocab: '單字',
   listen: '聽力',
   sentence: '造句',
   order: '字母順序',
+  rules: '發音規則・子音名稱',
 }
 
 /** 答完要把分數記到哪：單字分數、字母分數，或不記（只進錯題本） */
@@ -40,6 +43,8 @@ export interface ExamItem {
   prompt?: string
   /** 有的話一出題就念，而且有「再聽一次」 */
   speak?: string
+  /** 對完答案點一下念什麼；沒有就念 speak 或 answer */
+  answerSpeak?: string
   /** 要寫出來的韓文，打字模式拿它自動對答案 */
   answer: string
   /** 也算對的其他寫法 */
@@ -212,6 +217,56 @@ export function blankSession(rows: OrderRowId[], wrong: Set<string>): ExamItem[]
   return shuffle([...missed, ...rest].slice(0, EXAM_SESSION_SIZE))
 }
 
+// ── 發音規則・子音名稱 ────────────────────────────────────────────
+
+function pronItem(rule: PronRule, e: PronExample): ExamItem {
+  return {
+    id: 'pr:' + e.written,
+    section: 'rules',
+    label: '寫出實際念法',
+    prompt: e.written,
+    answer: e.said,
+    // 答案 [으막] 沒有音檔，念寫法就好（TTS 會照規則念出 [으막]）
+    answerSpeak: e.written,
+    detail: `${rule.title}・${e.meaning}`,
+    scoring: null,
+  }
+}
+
+function nameItem(char: string): ExamItem | null {
+  const l = CONSONANTS.find((c) => c.char === char)
+  if (!l) return null
+  return {
+    id: 'cn:' + l.char,
+    section: 'rules',
+    label: '寫出這個子音的名字',
+    prompt: l.char,
+    answer: l.name,
+    detail: `音是 ${l.sound}（${l.roman}）`,
+    scoring: null,
+  }
+}
+
+export const pronCount = (rules: PronRuleId[]): number =>
+  PRON_RULES.filter((r) => rules.includes(r.id)).reduce((n, r) => n + r.examples.length, 0)
+
+/** 發音規則：從勾的規則裡抽，錯題本裡的優先 */
+export function pronSession(rules: PronRuleId[], wrong: Set<string>): ExamItem[] {
+  const all = PRON_RULES.filter((r) => rules.includes(r.id)).flatMap((r) =>
+    r.examples.map((e) => pronItem(r, e)),
+  )
+  const missed = shuffle(all.filter((it) => wrong.has(it.id)))
+  const rest = shuffle(all.filter((it) => !wrong.has(it.id)))
+  return shuffle([...missed, ...rest].slice(0, EXAM_SESSION_SIZE))
+}
+
+export function nameSession(wrong: Set<string>): ExamItem[] {
+  const all = CONSONANTS.map((c) => nameItem(c.char)!)
+  const missed = shuffle(all.filter((it) => wrong.has(it.id)))
+  const rest = shuffle(all.filter((it) => !wrong.has(it.id)))
+  return shuffle([...missed, ...rest].slice(0, EXAM_SESSION_SIZE))
+}
+
 // ── 錯題本 ────────────────────────────────────────────────────────
 
 /** 從 id 還原題目；單字被改掉或句子被刪掉的就還原不了，回傳 null */
@@ -235,6 +290,13 @@ export function itemFromId(id: string): ExamItem | null {
       const sentence = sentenceById(id)
       return sentence ? sentenceItem(sentence) : null
     }
+    case 'pr': {
+      const rule = PRON_RULES.find((r) => r.examples.some((e) => e.written === key))
+      const e = rule?.examples.find((x) => x.written === key)
+      return rule && e ? pronItem(rule, e) : null
+    }
+    case 'cn':
+      return nameItem(key)
     case 'row':
       return rowItem(key as OrderRowId)
     case 'blank': {

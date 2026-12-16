@@ -1,11 +1,12 @@
 /**
- * 期中考的範圍：單字考到第幾週、字母要照什麼順序背、造句考哪幾句。
+ * 期末考的範圍：單字考到第幾週、字母要照什麼順序背、造句考哪幾句。
+ * （期中考的造句、字母順序期末一樣會用到，所以都留著。）
  *
  * 單字本身還是放在 vocab.ts（漢字語標 hanja、外來語標 en），這裡只放考試專用的東西。
  */
 
-/** 期中考單字範圍：第 1 週到第幾週 */
-export const EXAM_LAST_WEEK = 7
+/** 期末考單字範圍：第 1 週到第幾週 */
+export const EXAM_LAST_WEEK = 15
 
 export type OrderRowId = 'vowel' | 'consonant' | 'tense' | 'compound' | 'final'
 

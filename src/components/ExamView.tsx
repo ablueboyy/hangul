@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { VOCAB_WEEKS, WORD_KIND_LABEL, wordKind, type WordKind } from '../data/vocab'
 import { ORDER_ROWS, SENTENCE_TOPIC_COUNT, type OrderRowId } from '../data/exam'
+import { PRON_RULES } from '../data/rules'
 import { LETTER_BY_CHAR, letterSound } from '../data/hangul'
 import {
   EXAM_SESSION_SIZE,
@@ -12,6 +13,9 @@ import {
   examWords,
   itemFromId,
   listenSession,
+  nameSession,
+  pronCount,
+  pronSession,
   rowSession,
   sentenceSession,
   splitLetters,
@@ -41,10 +45,10 @@ interface Session {
 }
 
 const KINDS: WordKind[] = ['hanja', 'loan', 'native']
-const SECTIONS: ExamSection[] = ['vocab', 'listen', 'sentence', 'order']
+const SECTIONS: ExamSection[] = ['vocab', 'listen', 'sentence', 'order', 'rules']
 
 /**
- * 期中考複習：題目照考卷的樣子出（給漢字／英文／中文寫韓文、聽了寫下來、照順序默寫字母），
+ * 期末考複習：題目照考卷的樣子出（給漢字／英文／中文寫韓文、聽了寫下來、照順序默寫字母），
  * 可以手寫再自己對答案，也可以用韓文鍵盤打字自動改。答錯的會進錯題本。
  */
 export function ExamView({ state, record, recordVocab }: Props) {
@@ -150,6 +154,9 @@ function Home({
   const listen = () => listenSession(prefs.listen, prefs.weeks, state.vocabScores, state.scores)
   const blanks = () => blankSession(prefs.rows, new Set(prefs.wrong))
   const rows = () => rowSession(prefs.rows)
+  const pron = () => pronSession(prefs.pron, new Set(prefs.wrong))
+  const names = () => nameSession(new Set(prefs.wrong))
+  const pronTotal = pronCount(prefs.pron)
 
   return (
     <div className="space-y-4">
@@ -264,6 +271,28 @@ function Home({
           />
         </div>
         <OrderSheet />
+      </Card>
+
+      <Card title="發音規則・子音名稱" hint="看寫法寫出實際念法（寫在 [ ] 裡那種），或看子音寫出名字。規則的說明和選擇題在下面的「規則」分頁。">
+        <ChipRow>
+          {PRON_RULES.map((r) => (
+            <Chip key={r.id} on={prefs.pron.includes(r.id)} onClick={() => update({ pron: toggle(prefs.pron, r.id) })}>
+              {r.title}
+              <span className="ml-1 text-[10px] opacity-70">{r.examples.length}</span>
+            </Chip>
+          ))}
+        </ChipRow>
+        <div className="mt-3 flex gap-2">
+          <StartButton
+            label={pronTotal === 0 ? '先勾規則' : `念法（${Math.min(pronTotal, EXAM_SESSION_SIZE)} 題）`}
+            disabled={pronTotal === 0}
+            onClick={() => onBegin({ title: '發音規則', items: pron(), again: pron })}
+          />
+          <StartButton
+            label={`子音名稱（${EXAM_SESSION_SIZE} 題）`}
+            onClick={() => onBegin({ title: '子音名稱', items: names(), again: names })}
+          />
+        </div>
       </Card>
     </div>
   )
@@ -580,7 +609,7 @@ function Answer({ item, typedLetters }: { item: ExamItem; typedLetters: string[]
   return (
     <button
       type="button"
-      onClick={() => speak(item.speak ?? item.answer)}
+      onClick={() => speak(item.answerSpeak ?? item.speak ?? item.answer)}
       className="w-full rounded-2xl border border-line bg-surface p-4 text-center active:bg-surface-3"
     >
       {item.row ? (
@@ -726,7 +755,7 @@ function Summary({
           <button
             key={i}
             type="button"
-            onClick={() => speak(item.speak ?? item.answer)}
+            onClick={() => speak(item.answerSpeak ?? item.speak ?? item.answer)}
             className={`flex w-full items-center gap-3 rounded-xl border p-3 text-left active:bg-surface-3 ${
               results[i] ? 'border-line-soft bg-surface' : 'border-bad/50 bg-bad/10'
             }`}
@@ -760,7 +789,7 @@ function Summary({
             onClick={onExit}
             className="flex-1 rounded-xl border border-line bg-surface py-3 text-ink-2 active:bg-surface-3"
           >
-            回期中考
+            回期末考
           </button>
           {onAgain && (
             <button

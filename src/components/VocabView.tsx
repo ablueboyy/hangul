@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { VOCAB_WEEKS, WORD_BY_KO, wordsOfWeeks, type VocabWord } from '../data/vocab'
+import { THEME_BY_ID } from '../data/themes'
 import {
   LEVEL_BADGE,
   LEVEL_BAR,
@@ -9,10 +10,13 @@ import {
   levelOf,
   ratio,
 } from '../lib/mastery'
-import { generateVocabSession, sessionSize } from '../lib/vocabQuiz'
+import { LEARN_BATCH, generateVocabSession, sessionSize, type VocabKind } from '../lib/vocabQuiz'
+import { ALL_NEAR, themeNear, themeVocab } from '../lib/themes'
 import type { Question } from '../lib/question'
 import { speak, unlock } from '../lib/speech'
 import { QuestionCard } from './QuestionCard'
+import { LearnSession } from './LearnSession'
+import { ThemeDetail, ThemeList } from './ThemeView'
 import type { ProgressState } from '../hooks/useProgress'
 import { useVocabWeeks } from '../hooks/useVocabWeeks'
 
@@ -25,29 +29,42 @@ interface Session {
   questions: Question[]
   /** 開場時各單字的分數，結算時拿來比對誰進步了 */
   before: Record<string, number>
+  /** 「再來一輪」怎麼重抽 */
+  again: () => Question[]
 }
+
+/** 對比測驗多出聽力題：불／풀／뿔 用看的很好分，用聽的才分得出來 */
+const CONTRAST_KINDS: VocabKind[] = ['listenToKo', 'listenToKo', 'listenToMeaning', 'koToMeaning', 'meaningToKo']
 
 export function VocabView({ state, recordVocab }: Props) {
   const { weeks, setWeeks, toggle } = useVocabWeeks()
   const [session, setSession] = useState<Session | null>(null)
+  const [learn, setLearn] = useState<{ title: string; pool: VocabWord[] } | null>(null)
+  const [themeId, setThemeId] = useState<string | null>(null)
   const [index, setIndex] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [correctCount, setCorrectCount] = useState(0)
 
   const words = useMemo(() => wordsOfWeeks(weeks), [weeks])
+  const theme = themeId ? THEME_BY_ID.get(themeId) : undefined
 
-  const start = useCallback(() => {
-    unlock()
-    const questions = generateVocabSession(
-      { words, scores: state.vocabScores },
-      sessionSize(words.length),
+  const begin = useCallback(
+    (make: () => Question[]) => {
+      unlock()
+      const questions = make()
+      if (questions.length === 0) return
+      setSession({ questions, before: { ...state.vocabScores }, again: make })
+      setIndex(0)
+      setPicked(null)
+      setCorrectCount(0)
+    },
+    [state.vocabScores],
+  )
+
+  const startWeeks = () =>
+    begin(() =>
+      generateVocabSession({ words, scores: state.vocabScores, near: ALL_NEAR }, sessionSize(words.length)),
     )
-    if (questions.length === 0) return
-    setSession({ questions, before: { ...state.vocabScores } })
-    setIndex(0)
-    setPicked(null)
-    setCorrectCount(0)
-  }, [words, state.vocabScores])
 
   const question = session?.questions[index]
 
@@ -65,6 +82,19 @@ export function VocabView({ state, recordVocab }: Props) {
     if (question.speakText) speak(question.speakText)
   }
 
+  // ── 學新字 ──────────────────────────────────────────────────
+  if (learn) {
+    return (
+      <LearnSession
+        title={learn.title}
+        pool={learn.pool}
+        state={state}
+        recordVocab={recordVocab}
+        onExit={() => setLearn(null)}
+      />
+    )
+  }
+
   // ── 測驗結果 ────────────────────────────────────────────────
   if (session && index >= session.questions.length) {
     return (
@@ -74,8 +104,9 @@ export function VocabView({ state, recordVocab }: Props) {
         total={session.questions.length}
         state={state}
         correctCount={correctCount}
-        onAgain={start}
+        onAgain={() => begin(session.again)}
         onExit={() => setSession(null)}
+        exitLabel={theme ? '回分類' : '換週數'}
       />
     )
   }
@@ -98,14 +129,45 @@ export function VocabView({ state, recordVocab }: Props) {
     )
   }
 
+  // ── 分類 ────────────────────────────────────────────────────
+  if (theme) {
+    const pool = themeVocab(theme)
+    const near = themeNear(theme)
+    return (
+      <ThemeDetail
+        theme={theme}
+        state={state}
+        onBack={() => setThemeId(null)}
+        onLearn={() => {
+          unlock()
+          setLearn({ title: theme.title, pool })
+        }}
+        onQuiz={() =>
+          begin(() =>
+            generateVocabSession(
+              {
+                words: pool,
+                scores: state.vocabScores,
+                near,
+                kinds: theme.kind === 'contrast' ? CONTRAST_KINDS : undefined,
+              },
+              sessionSize(pool.length),
+            ),
+          )
+        }
+      />
+    )
+  }
+
   // ── 選週數 ──────────────────────────────────────────────────
   const mastered = words.filter((w) => isMastered(state.vocabScores[w.ko])).length
+  const fresh = words.filter((w) => (state.vocabScores[w.ko] ?? 0) === 0).length
 
   return (
     <div className="space-y-5">
       <p className="text-xs leading-relaxed text-ink-3">
-        課程每週的單字庫。勾選這次要測驗的週數（可以複選），會考「看字選意思」「看意思選字」
-        和兩種聽力題。干擾選項只會從你勾選的範圍裡抽，所以你分辨的是真正會考的那幾個字。
+        課程每週的單字庫。還沒背的字先用「學新字」一次看 {LEARN_BATCH} 個、看完馬上小考；
+        背過的用「測驗」複習。干擾選項只會從你勾選的範圍裡抽。
       </p>
 
       <WeekPicker weeks={weeks} onToggle={toggle} onSet={setWeeks} />
@@ -117,21 +179,33 @@ export function VocabView({ state, recordVocab }: Props) {
           <>
             <p className="text-sm leading-relaxed text-ink-2">
               已選 {weeks.length} 週・共 <span className="font-semibold text-ink">{words.length}</span>{' '}
-              個單字・已精通 {mastered} 個
+              個單字・已精通 {mastered} 個・還沒碰過 {fresh} 個
             </p>
-            <button
-              type="button"
-              disabled={words.length < 2}
-              onClick={start}
-              className="mt-3 w-full rounded-xl bg-accent-mid py-3 font-semibold text-oncolor active:bg-accent-deep disabled:opacity-50"
-            >
-              {words.length < 2
-                ? '至少要兩個單字才出得了題'
-                : '開始測驗（' + sessionSize(words.length) + ' 題）'}
-            </button>
+            <div className="mt-3 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  unlock()
+                  setLearn({ title: weeks.map((w) => '第 ' + w + ' 週').join('、'), pool: words })
+                }}
+                className="flex-1 rounded-xl border border-accent py-3 font-semibold text-accent active:bg-accent/10"
+              >
+                📘 學新字
+              </button>
+              <button
+                type="button"
+                disabled={words.length < 2}
+                onClick={startWeeks}
+                className="flex-1 rounded-xl bg-accent-mid py-3 font-semibold text-oncolor active:bg-accent-deep disabled:opacity-50"
+              >
+                {words.length < 2 ? '字太少' : '測驗（' + sessionSize(words.length) + ' 題）'}
+              </button>
+            </div>
           </>
         )}
       </div>
+
+      <ThemeList state={state} onOpen={setThemeId} />
 
       {weeks.map((week) => {
         const w = VOCAB_WEEKS.find((v) => v.week === week)
@@ -244,6 +318,8 @@ export function VocabSummary({
   correctCount,
   onAgain,
   onExit,
+  againLabel = '再來一輪',
+  exitLabel = '換週數',
 }: {
   /** 這一輪考到的單字，重複的沒關係 */
   targets: string[]
@@ -254,6 +330,8 @@ export function VocabSummary({
   correctCount: number
   onAgain: () => void
   onExit: () => void
+  againLabel?: string
+  exitLabel?: string
 }) {
   const touched = [...new Set(targets)]
     .map((ko) => ({
@@ -310,14 +388,14 @@ export function VocabSummary({
           onClick={onExit}
           className="flex-1 rounded-xl border border-line bg-surface py-3 text-ink-2 active:bg-surface-3"
         >
-          換週數
+          {exitLabel}
         </button>
         <button
           type="button"
           onClick={onAgain}
           className="flex-1 rounded-xl bg-accent-mid py-3 font-semibold text-oncolor active:bg-accent-deep"
         >
-          再來一輪
+          {againLabel}
         </button>
       </div>
     </div>

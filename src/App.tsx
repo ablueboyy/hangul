@@ -7,6 +7,7 @@ import { DictationView } from './components/DictationView'
 import { ProgressView } from './components/ProgressView'
 import { ExamView } from './components/ExamView'
 import { MoreView, type MoreTab } from './components/MoreView'
+import { RulesView } from './components/RulesView'
 import { useProgress } from './hooks/useProgress'
 import { useLetterGroups } from './hooks/useLetterGroups'
 import { charsOfGroups } from './data/groups'
@@ -14,12 +15,13 @@ import { useTheme } from './hooks/useTheme'
 import { ThemeCycleButton } from './components/ThemeToggle'
 import { unlock } from './lib/speech'
 
-type Tab = 'exam' | 'vocab' | 'chart' | 'more' | MoreTab | 'practice'
+type Tab = 'exam' | 'vocab' | 'rules' | 'chart' | 'more' | MoreTab | 'practice'
 
-// 底部只放最常用的四個；字母課程、聽寫、進度收進「更多」，字母練習從課程點進去
+// 底部只放最常用的五個；字母課程、聽寫、進度收進「更多」，字母練習從課程點進去
 const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'exam', label: '期中考', icon: '📝' },
+  { id: 'exam', label: '期末考', icon: '📝' },
   { id: 'vocab', label: '單字', icon: '📖' },
+  { id: 'rules', label: '規則', icon: '🔈' },
   { id: 'chart', label: '字母表', icon: '가' },
   { id: 'more', label: '更多', icon: '☰' },
 ]
@@ -90,6 +92,7 @@ export default function App() {
           />
         )}
         {tab === 'chart' && <ChartView state={state} />}
+        {tab === 'rules' && <RulesView />}
         {tab === 'vocab' && <VocabView state={state} recordVocab={recordVocab} />}
         {tab === 'progress' && (
           <ProgressView
@@ -104,7 +107,7 @@ export default function App() {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-md border-t border-line-soft bg-page/95 px-2 pb-safe pt-2 backdrop-blur">
-        <div className="grid grid-cols-4">
+        <div className="grid grid-cols-5">
           {TABS.map((t) => {
             // 收在「更多」裡的頁面，底部亮「更多」
             const active = tab === t.id || (t.id === 'more' && UNDER_MORE.includes(tab))

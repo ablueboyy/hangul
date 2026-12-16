@@ -45,7 +45,11 @@ export function QuestionCard({ question: q, index, total, picked, onPick, onNext
       >
         <span
           className={`px-4 text-center leading-tight text-ink ${
-            q.promptKorean ? 'font-kr text-[5.5rem] leading-none' : 'text-5xl'
+            q.promptSmall
+              ? `text-3xl ${q.promptKorean ? 'font-kr' : ''}`
+              : q.promptKorean
+                ? 'font-kr text-[5.5rem] leading-none'
+                : 'text-5xl'
           }`}
         >
           {q.prompt}

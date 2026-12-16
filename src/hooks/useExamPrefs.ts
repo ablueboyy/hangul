@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { WordKind } from '../data/vocab'
 import { ORDER_ROWS, type OrderRowId } from '../data/exam'
+import { PRON_RULES, type PronRuleId } from '../data/rules'
 import { EXAM_WEEKS, type ListenMode } from '../lib/exam'
 
 export type AnswerMode = 'hand' | 'type'
 
 /**
- * 期中考分頁的偏好和錯題本。錯題本是複習用的暫時清單，考完就沒用了，所以不進備份碼。
+ * 期末考分頁的偏好和錯題本。錯題本是複習用的暫時清單，考完就沒用了，所以不進備份碼。
  */
 const PREFS_KEY = 'hangul.exam.v1'
 
@@ -16,6 +17,10 @@ export interface ExamPrefs {
   weeks: number[]
   listen: ListenMode
   rows: OrderRowId[]
+  /** 發音規則要考哪幾條 */
+  pron: PronRuleId[]
+  /** 範圍換成期末考了沒：還沒的話週數重設成全部（期中考時只存了 1～7 週） */
+  final?: boolean
   /** 錯題本：答錯的題目 id，見 lib/exam.ts */
   wrong: string[]
 }
@@ -26,6 +31,8 @@ const DEFAULT_PREFS: ExamPrefs = {
   weeks: EXAM_WEEKS,
   listen: 'mix',
   rows: ORDER_ROWS.map((r) => r.id),
+  pron: PRON_RULES.map((r) => r.id),
+  final: true,
   wrong: [],
 }
 
@@ -40,11 +47,14 @@ function loadPrefs(): ExamPrefs {
     return {
       answer: p.answer === 'type' ? 'type' : 'hand',
       kinds: stringsIn(p.kinds, ['hanja', 'loan', 'native'] as const) ?? DEFAULT_PREFS.kinds,
-      weeks: Array.isArray(p.weeks)
-        ? p.weeks.filter((w): w is number => EXAM_WEEKS.includes(w as number))
-        : DEFAULT_PREFS.weeks,
+      weeks:
+        p.final === true && Array.isArray(p.weeks)
+          ? p.weeks.filter((w): w is number => EXAM_WEEKS.includes(w as number))
+          : DEFAULT_PREFS.weeks,
       listen: p.listen === 'word' || p.listen === 'syllable' ? p.listen : 'mix',
       rows: stringsIn(p.rows, ORDER_ROWS.map((r) => r.id)) ?? DEFAULT_PREFS.rows,
+      pron: stringsIn(p.pron, PRON_RULES.map((r) => r.id)) ?? DEFAULT_PREFS.pron,
+      final: true,
       wrong: Array.isArray(p.wrong) ? p.wrong.filter((w): w is string => typeof w === 'string') : [],
     }
   } catch {

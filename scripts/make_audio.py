@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HANGUL_TS = ROOT / "src" / "data" / "hangul.ts"
 VOCAB_TS = ROOT / "src" / "data" / "vocab.ts"
 EXAM_TS = ROOT / "src" / "data" / "exam.ts"
+RULES_TS = ROOT / "src" / "data" / "rules.ts"
 OUT_DIR = ROOT / "public" / "audio"
 MANIFEST = ROOT / "src" / "data" / "audio-manifest.json"
 
@@ -75,16 +76,25 @@ def collect_texts() -> list[tuple[str, str]]:
         subprocess.run(
             ["node", "-e", f"import({json.dumps(EXAM_TS.as_uri())}).then(m => console.log("
              "JSON.stringify(m.allSentences().flatMap(s => [s.ko, ...(s.alts ?? [])]))))"],
-            capture_output=True, text=True, check=True,
+            capture_output=True, text=True, encoding="utf-8", check=True,
         ).stdout
     )
-    print(f"字母 {len(names)} 個、例詞 {len(words)} 個、單字 {len(vocab)} 個、造句 {len(sentences)} 句")
+    # 發音規則的例子：一樣用 node 載入 rules.ts。念的是寫法，TTS 會自己照規則念
+    rules = json.loads(
+        subprocess.run(
+            ["node", "-e", f"import({json.dumps(RULES_TS.as_uri())}).then(m => console.log("
+             "JSON.stringify(m.allPronExamples().map(e => e.written))))"],
+            capture_output=True, text=True, encoding="utf-8", check=True,
+        ).stdout
+    )
+    print(f"字母 {len(names)} 個、例詞 {len(words)} 個、單字 {len(vocab)} 個、造句 {len(sentences)} 句、"
+          f"發音規則例子 {len(rules)} 個")
 
     syllables = [compose(i, m) for i in INITIALS for m in MEDIALS]
     # 聽寫的字母模式會出帶收音的音節（19 × 21 × 7 = 2793 個）
     with_final = [compose(i, m, f) for i in INITIALS for m in MEDIALS for f in SOUND_FINALS]
     seen: dict[str, str] = {}
-    for t in [*syllables, *names, *sounds, *words, *vocab, *sentences]:
+    for t in [*syllables, *names, *sounds, *words, *vocab, *sentences, *rules]:
         seen.setdefault(t, clip_key(t))
     # 收音音節另外放 final/：它們不進安裝包（太大，iOS 會更新不完），
     # 由 App 在背景慢慢下載快取，見 src/lib/pwa.ts

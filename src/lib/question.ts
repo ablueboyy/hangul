@@ -19,6 +19,8 @@ export interface Question {
   /** 大字提示；聽力題沒有文字提示 */
   prompt: string
   promptKorean: boolean
+  /** 題面比較長（例如「음악 → [으막]」），字放小一點 */
+  promptSmall?: boolean
   /** 有值就顯示喇叭鈕 */
   speakText?: string
   /** 題目一出現就自動播放 */
