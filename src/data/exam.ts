@@ -5,7 +5,8 @@
  * 單字本身還是放在 vocab.ts（漢字語標 hanja、外來語標 en），這裡只放考試專用的東西。
  */
 
-/** 期末考單字範圍：第 1 週到第幾週 */
+/** 期末考單字範圍：第幾週到第幾週（期中考之後的 9～15 週）。之前的週次還是可以自己勾 */
+export const EXAM_FIRST_WEEK = 9
 export const EXAM_LAST_WEEK = 15
 
 export type OrderRowId = 'vowel' | 'consonant' | 'tense' | 'compound' | 'final'

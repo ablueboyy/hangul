@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { VOCAB_WEEKS, WORD_BY_KO, wordsOfWeeks, type VocabWord } from '../data/vocab'
 import { THEME_BY_ID } from '../data/themes'
+import { EXAM_FIRST_WEEK, EXAM_LAST_WEEK } from '../data/exam'
 import {
   LEVEL_BADGE,
   LEVEL_BAR,
@@ -244,6 +245,13 @@ export function WeekPicker({
     <div className="mb-2 flex items-baseline justify-between">
       <h2 className="text-sm font-semibold text-ink-2">要測驗哪幾週</h2>
       <div className="flex gap-3 text-xs">
+        <button
+          type="button"
+          onClick={() => onSet(available.filter((w) => w >= EXAM_FIRST_WEEK && w <= EXAM_LAST_WEEK))}
+          className="text-accent"
+        >
+          期末範圍
+        </button>
         <button type="button" onClick={() => onSet(available)} className="text-accent">
           全選
         </button>

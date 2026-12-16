@@ -63,7 +63,7 @@
 
 ## 期末考
 
-範圍與資料在 `src/data/exam.ts`（單字範圍 `EXAM_LAST_WEEK`、字母順序、造句），出題在 `src/lib/exam.ts`。
+範圍與資料在 `src/data/exam.ts`（單字範圍 `EXAM_FIRST_WEEK`～`EXAM_LAST_WEEK`，期末是 9～15 週，預設勾這幾週，1～7 週也能自己勾；字母順序、造句），出題在 `src/lib/exam.ts`。
 每題可以**手寫後自己對答案**，或用**韓文鍵盤打字自動改**（最上面切換）。
 
 | 區塊 | 題型 |

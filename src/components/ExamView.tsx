@@ -6,6 +6,7 @@ import { LETTER_BY_CHAR, letterSound } from '../data/hangul'
 import {
   EXAM_SESSION_SIZE,
   EXAM_WEEKS,
+  FINAL_WEEKS,
   LISTEN_LABEL,
   SECTION_LABEL,
   blankSession,
@@ -214,6 +215,18 @@ function Home({
           ))}
         </ChipRow>
         <WeekChips weeks={prefs.weeks} onToggle={(w) => update({ weeks: toggle(prefs.weeks, w).sort((a, b) => a - b) })} />
+        <div className="mt-1.5 flex gap-3 text-xs">
+          <button type="button" onClick={() => update({ weeks: FINAL_WEEKS })} className="text-accent">
+            期末範圍（W{FINAL_WEEKS[0]}～W{FINAL_WEEKS[FINAL_WEEKS.length - 1]}）
+          </button>
+          <button
+            type="button"
+            onClick={() => update({ weeks: EXAM_WEEKS.filter((w) => VOCAB_WEEKS.some((v) => v.week === w && v.words.length > 0)) })}
+            className="text-ink-4"
+          >
+            全選
+          </button>
+        </div>
         <div className="mt-3 flex">
         <StartButton
           label={

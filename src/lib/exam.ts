@@ -7,6 +7,7 @@
  */
 import { WORD_BY_KO, wordKind, wordsOfWeeks, type VocabWord, type WordKind } from '../data/vocab'
 import {
+  EXAM_FIRST_WEEK,
   EXAM_LAST_WEEK,
   ORDER_ROW_BY_ID,
   sentenceById,
@@ -63,7 +64,11 @@ export interface ExamItem {
 /** 一輪的題數上限 */
 export const EXAM_SESSION_SIZE = 15
 
+/** 可以勾的週次：1～15 都能勾，練舊的字也行 */
 export const EXAM_WEEKS = Array.from({ length: EXAM_LAST_WEEK }, (_, i) => i + 1)
+
+/** 期末考範圍，預設勾這幾週 */
+export const FINAL_WEEKS = EXAM_WEEKS.filter((w) => w >= EXAM_FIRST_WEEK)
 
 // ── 單字 ──────────────────────────────────────────────────────────
 
